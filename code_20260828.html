@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🌻 学习花园工作台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#dceaf6;color:#1f3a4d}
+#app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+#sidebar{width:180px;flex-shrink:0;background:linear-gradient(180deg,#1f9e57,#147f42);display:flex;flex-direction:column;padding:12px 8px;box-shadow:2px 0 12px rgba(20,90,50,.18)}
+.logo{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;color:#fff}
+.logo-text b{font-size:15px;display:block;line-height:1.2}
+.logo-text span{font-size:10px;opacity:.8}
+#nav{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:none;background:transparent;color:#e6fff0;font-size:13px;border-radius:10px;cursor:pointer;transition:.16s;min-height:44px;text-align:left;font-family:inherit}
+.nav-item:hover{background:rgba(255,255,255,.13)}
+.nav-item.active{background:#fff;color:#14833f;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.nav-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.sidebar-foot{display:flex;align-items:center;gap:8px;color:#fff;padding:8px 4px 2px;font-size:12px;opacity:.9}
+#content{flex:1;overflow-y:auto;background:#e9f3fb;padding:12px 14px calc(20px+env(safe-area-inset-bottom))}
+#content::-webkit-scrollbar{width:6px}
+#content::-webkit-scrollbar-thumb{background:#c2d8ea;border-radius:8px}
+#statusbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;box-shadow:0 1px 5px rgba(40,90,130,.08)}
+.chip b{font-size:15px}
+.chip.sun b{color:#f3a200}.chip.coin b{color:#ef8f1c}.chip.done b{color:#2f8fd6}
+.checkin-btn{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#34a0e6,#2f8fd6);color:#fff;border:none;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 9px rgba(47,143,214,.35);min-height:36px;font-family:inherit}
+.checkin-btn.done{background:#d6e4ef;color:#8aa6ba;box-shadow:none}
+.mini-btn{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #cfe0ee;color:#4a7390;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;min-height:34px;font-family:inherit;transition:.15s}
+.mini-btn:hover{background:#f6fafe}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 14px rgba(40,90,130,.07);margin-bottom:12px}
+.card h3{font-size:15px;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.card h3 .accent{width:4px;height:16px;border-radius:3px;background:#2f8fd6;display:inline-block}
+.master{background:linear-gradient(150deg,#1f9e57,#34b96a,#4ccf7c);border-radius:18px;color:#fff;padding:16px;box-shadow:0 7px 22px rgba(20,140,66,.28);position:relative;overflow:hidden}
+.master .badge{display:inline-block;background:rgba(255,255,255,.22);border-radius:6px;padding:2px 8px;font-size:11px;margin-bottom:6px}
+.master h2{font-size:18px;display:flex;align-items:center;gap:6px}
+.master .plan{margin-top:6px;font-size:12px;color:#e4f9ec;display:flex;gap:4px;flex-wrap:wrap}
+.master .plan span{background:rgba(255,255,255,.18);border-radius:5px;padding:2px 7px}
+.bar{height:8px;background:rgba(255,255,255,.28);border-radius:99px;margin:12px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffe14d;border-radius:99px;transition:width .45s}
+.bar-txt{font-size:12px;color:#e4f9ec}
+.subject-row{background:rgba(255,255,255,.97);border-radius:12px;padding:9px 10px;margin-top:8px;display:flex;align-items:center;gap:8px;color:#234a36}
+.subject-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:14px}
+.sub-name b{font-size:13.5px}.sub-name small{display:block;font-size:11px;color:#7d9683;margin-top:1px}
+.sub-prog{margin-left:auto;text-align:right}
+.sub-prog b{font-size:14px;color:#14833f}.sub-prog small{display:block;font-size:10px;color:#9aae9c}
+.sec-task{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e1eef8;border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.sec-task:hover{background:#f7fbff}
+.sec-task.done{background:#f1f9ff;border-color:#bfe2fb}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid #b6d4ec;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;transition:.15s;font-size:14px;font-weight:700;color:#fff}
+.sec-task.done .tick{background:#2f8fd6;border-color:#2f8fd6}
+.task-meta b{font-size:13.5px}.task-meta small{display:block;font-size:11.5px;color:#8aa2b4;margin-top:1px}
+.task-reward{margin-left:auto;display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.rw{font-size:10px;background:#fff6df;color:#b67d12;border-radius:5px;padding:1px 6px;display:flex;align-items:center;gap:2px}
+.plant-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(max-width:560px){.plant-grid{grid-template-columns:repeat(2,1fr)}}
+.plant{border:1.5px solid #e1eef8;border-radius:14px;padding:10px 6px 8px;text-align:center;position:relative}
+.plant .pv{font-size:42px;margin:2px auto 2px}
+.plant b{font-size:13px;display:block}
+.plant .price{font-size:12px;color:#ef8f1c;display:flex;justify-content:center;align-items:center;gap:3px;margin-top:2px}
+.buy{margin-top:6px;width:100%;border:none;background:linear-gradient(135deg,#34a0e6,#2f8fd6);color:#fff;border-radius:8px;padding:6px 0;font-size:12px;cursor:pointer;min-height:32px;font-family:inherit;transition:.15s}
+.buy:hover{opacity:0.92}
+.buy.lock{background:#eef4f9;color:#9db4c8;cursor:not-allowed}
+.own-badge{position:absolute;top:5px;left:5px;background:#14833f;color:#fff;font-size:9px;border-radius:99px;padding:1px 6px}
+.garden-strip{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding:12px 8px 14px;margin-top:8px;background:linear-gradient(#fff,#eef6fd);border-radius:12px;min-height:80px;border:1.5px solid #e1eef8}
+.garden-strip::-webkit-scrollbar{height:0}
+.plant-mini{width:50px;flex-shrink:0;text-align:center;font-size:10px;color:#5c7a8c;cursor:pointer;transition:.15s}
+.plant-mini:hover{transform:translateY(-2px)}
+.plant-mini .pv{font-size:32px;margin:0 auto 2px}
+.plant-mini b{display:block;font-size:10px;color:#2f6b52;font-weight:600}
+.plant-mini .cnt{display:inline-block;background:#14833f;color:#fff;border-radius:99px;font-size:9px;padding:0 5px}
+.plant-mini .hv{display:inline-block;margin-top:2px;font-size:9px;background:#e6f7ec;color:#14833f;border-radius:5px;padding:1px 4px;white-space:nowrap}
+.plant-mini.hv-done{opacity:.7}
+.plant-mini.hv-done .hv{background:#eef2f5;color:#9db4c8}
+.empty-tip{color:#9db4c8;font-size:12px;padding:8px}
+.pet-hero{display:flex;align-items:center;gap:14px}
+.pet-hero .pet-avatar{font-size:64px;width:90px;height:90px;flex-shrink:0;animation:bob 2.6s ease-in-out infinite;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 0 0 3px #fff,0 8px 22px rgba(20,90,50,.22)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pet-info{flex:1}.pet-info h2{font-size:17px}.pet-info p{font-size:12px;color:#6f90a8;margin:3px 0 6px}
+.xp-bar{height:8px;background:#e1eef8;border-radius:99px;overflow:hidden}
+.xp-bar i{display:block;height:100%;background:linear-gradient(90deg,#34a0e6,#2f8fd6);border-radius:99px}
+.pet-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pet-acts button{flex:1 1 28%;border:none;border-radius:10px;padding:7px 3px;font-size:11.5px;cursor:pointer;font-family:inherit;background:#eaf4fd;color:#2f8fd6;transition:.15s}
+.pet-acts button:hover{background:#d8ecfa}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .day{aspect-ratio:1;border-radius:8px;background:#eef4f9;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9db4c8}
+.cal .day.ok{background:linear-gradient(135deg,#34a0e6,#2f8fd6);color:#fff}
+.cal .day.today{box-shadow:0 0 0 2px #ffe14d;font-weight:700}
+.stats-row{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;min-width:70px;background:#f3f9ff;border-radius:12px;padding:10px;text-align:center}
+.stat b{font-size:20px;display:block}
+.stat small{font-size:11px;color:#8aa2b4}
+.wrong-card{border:1.5px solid #f0d9d9;border-radius:12px;padding:12px;margin-bottom:8px;background:#fffafa}
+.wrong-card .tag{display:inline-block;font-size:10px;border-radius:5px;padding:1px 7px;color:#fff}
+.wrong-card .q{font-size:14px;margin:6px 0}
+.wrong-card .ans{display:flex;gap:12px;font-size:12px;margin-bottom:8px;flex-wrap:wrap}
+.wrong-card .ans .me{color:#d83a3a}.wrong-card .ans .ok{color:#14833f}
+.wrong-card .acts{display:flex;gap:6px}
+.wrong-card .acts button{border:none;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-destroy{background:#f3f9ff;color:#2f8fd6}
+.rec-list{font-size:12px;color:#5c7a8c}
+.rec-list div{padding:6px 0;border-bottom:1px dashed #e1eef8;display:flex;gap:6px}
+.rec-list .rd{color:#9db4c8;flex-shrink:0}
+.danger-btn{border:1.5px solid #f0c4c4;background:#fff;color:#d83a3a;border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;width:100%;margin-top:6px;transition:.15s}
+.danger-btn:hover{background:#fff1f1}
+.adj-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.adj-name{width:64px;font-size:12px;color:#2f6b52;font-weight:600;flex-shrink:0}
+.adj-val{font-size:12px;color:#4a90c4;font-weight:700;width:36px;text-align:right}
+.adj-input{width:64px;border:1.5px solid #c7e0f4;border-radius:7px;padding:4px 6px;font-size:13px;font-family:inherit;text-align:center}
+.adj-set{border:none;background:linear-gradient(135deg,#34a0e6,#2f8fd6);color:#fff;border-radius:7px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.adj-set:hover{opacity:0.92}
+.toggle{position:relative;width:40px;height:22px;border-radius:99px;background:#cdd9e3;transition:.2s;flex-shrink:0;cursor:pointer}
+.toggle.on{background:#2f8fd6}
+.toggle i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on i{left:20px}
+.other-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.other-col{background:#f4fbff;border:1.5px solid #e1eef8;border-radius:12px;padding:8px}
+.other-col h4{margin:0 0 6px;font-size:14px;color:#14833f;text-align:center}
+#modal{position:fixed;inset:0;background:rgba(20,50,70,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.show{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-box h3{font-size:16px;margin-bottom:10px}
+.modal-box .row{display:flex;gap:8px;margin-top:12px}
+.modal-box .row button{flex:1;border:none;border-radius:9px;padding:10px;font-size:13px;cursor:pointer;font-family:inherit}
+.m-ok{background:linear-gradient(135deg,#34a0e6,#2f8fd6);color:#fff}
+.m-cancel{background:#eef4f9;color:#5c7a8c}
+#toast{position:fixed;left:50%;bottom:calc(24px+env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,50,70,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:86%;text-align:center}
+#toast.show{opacity:1}
+.page{display:none}
+.page.active{display:block}
+.tip{font-size:12px;color:#8aa2b4;line-height:1.5;margin:8px 0}
+input.wrong-input{width:100%;border:1px solid #d7e6f2;border-radius:8px;padding:8px;font-size:13px;margin:6px 0;font-family:inherit}
+@media(max-width:640px){
+#sidebar{width:64px;padding:8px 4px 6px}
+.logo{justify-content:center;padding:2px 0 8px}
+.logo-text{display:none}
+.nav-item{flex-direction:column;gap:1px;padding:8px 2px;min-height:48px;font-size:9px;border-radius:8px;text-align:center}
+.nav-icon{font-size:16px}
+.sidebar-foot{display:none}
+#content{padding:8px 8px calc(12px+env(safe-area-inset-bottom))}
+#statusbar{gap:4px;font-size:11px}
+.chip{padding:4px 8px;font-size:11px}
+.chip b{font-size:13px}
+.checkin-btn{padding:5px 10px;font-size:11.5px}
+.mini-btn{padding:4px 8px;font-size:10.5px;min-height:30px}
+.master{padding:12px;border-radius:14px}
+.master h2{font-size:16px}
+.card{padding:10px;border-radius:12px;margin-bottom:10px}
+.card h3{font-size:13.5px}
+.pet-hero{flex-direction:column;text-align:center;gap:8px}
+.pet-hero .pet-avatar{width:80px;height:80px;font-size:52px}
+.subject-row{padding:7px 8px}
+.subject-ico{width:30px;height:30px;font-size:12px}
+.sub-name b{font-size:12.5px}
+.stat{padding:6px 8px;min-width:60px}
+.stat b{font-size:17px}
+.plant-grid{grid-template-columns:repeat(2,1fr)}
+.plant .pv{font-size:34px}
+.other-cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="logo"><span style="font-size:28px">🌻</span><div class="logo-text"><b>学习花园</b><span>独立版</span></div></div>
+    <nav id="nav">
+      <button class="nav-item active" data-act="nav" data-page="garden"><span class="nav-icon">🏠</span>首页</button>
+      <button class="nav-item" data-act="nav" data-page="chinese"><span class="nav-icon">📖</span>语文</button>
+      <button class="nav-item" data-act="nav" data-page="math"><span class="nav-icon">🔢</span>数学</button>
+      <button class="nav-item" data-act="nav" data-page="english"><span class="nav-icon">🔤</span>英语</button>
+      <button class="nav-item" data-act="nav" data-page="pe"><span class="nav-icon">🏃</span>体育</button>
+      <button class="nav-item" data-act="nav" data-page="other"><span class="nav-icon">⭐</span>其他</button>
+      <button class="nav-item" data-act="nav" data-page="flower"><span class="nav-icon">🌱</span>花园</button>
+      <button class="nav-item" data-act="nav" data-page="pet"><span class="nav-icon">🐱</span>宠物</button>
+      <button class="nav-item" data-act="nav" data-page="reward"><span class="nav-icon">🎁</span>奖励</button>
+      <button class="nav-item" data-act="nav" data-page="homework"><span class="nav-icon">📋</span>作业</button>
+      <button class="nav-item" data-act="nav" data-page="wrong"><span class="nav-icon">❌</span>错题</button>
+      <button class="nav-item" data-act="nav" data-page="parent"><span class="nav-icon">👨‍👩‍👦</span>家长</button>
+    </nav>
+    <div class="sidebar-foot"><span>👤</span><span id="foot-name">小宝的花园</span></div>
+  </aside>
+
+  <main id="content">
+    <header id="statusbar">
+      <div class="chip sun">☀<b id="chip-sun">100</b>阳光</div>
+      <div class="chip coin">🪙<b id="chip-coin">50</b>母币</div>
+      <div class="chip done">✅<b id="chip-done">0/0</b>完成</div>
+      <button id="btn-checkin" class="checkin-btn" data-act="checkin">📅 签到 +5</button>
+      <button class="mini-btn" data-act="export">💾 备份</button>
+      <button class="mini-btn" data-act="import">📂 恢复</button>
+    </header>
+
+    <section class="page active" id="page-garden">
+      <div class="master">
+        <span class="badge">📋 今日任务总控</span>
+        <h2>📚 今日任务与完成度</h2>
+        <div class="plan"><span>语文 · 人教版</span><span>数学 · 青岛版</span><span>英语 · 外研社</span></div>
+        <div class="bar"><i id="master-bar"></i></div>
+        <div class="bar-txt" id="master-txt"></div>
+        <div id="master-subjects"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-flower">
+      <div class="card"><h3><span class="accent"></span>🌱 我的小花园</h3><div class="garden-strip" id="plot-garden"></div></div>
+      <div class="card"><h3><span class="accent"></span>🏪 种子商店 · 用阳光购买</h3><div class="plant-grid" id="plot-shop"></div></div>
+    </section>
+
+    <section class="page" id="page-pet">
+      <div class="card">
+        <h3><span class="accent"></span>🐱 我的小宠物</h3>
+        <div class="pet-hero">
+          <div class="pet-avatar" id="pet-img">🐱</div>
+          <div class="pet-info">
+            <h2 id="pet-name">学习小猫</h2>
+            <p id="pet-desc"></p>
+            <div class="xp-bar"><i id="pet-xp"></i></div>
+            <div class="pet-acts">
+              <button data-act="pet-pat">摸摸头</button>
+              <button data-act="pet-feed">喂食</button>
+              <button data-act="pet-blink">眨眼</button>
+              <button data-act="pet-wag">摇尾巴</button>
+              <button data-act="pet-rub">蹭蹭</button>
+              <button data-act="pet-run">跑跑跳跳</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><h3><span class="accent"></span>📅 签到成长 · 21 天</h3><div class="cal" id="pet-cal"></div></div>
+    </section>
+
+    <section class="page" id="page-other">
+      <div class="card"><h3><span class="accent"></span>⭐ 其他任务</h3><div class="other-cols" id="other-cols"></div></div>
+    </section>
+
+    <section class="page" id="page-chinese"><div id="chinese-tasks"></div></section>
+    <section class="page" id="page-math"><div id="math-tasks"></div></section>
+    <section class="page" id="page-english"><div id="english-tasks"></div></section>
+    <section class="page" id="page-pe"><div id="pe-tasks"></div></section>
+
+    <section class="page" id="page-homework">
+      <div class="card"><h3><span class="accent"></span>📋 今日作业清单</h3><div id="hw-groups"></div></div>
+    </section>
+
+    <section class="page" id="page-wrong">
+      <div class="card">
+        <h3><span class="accent"></span>❌ 错题本</h3>
+        <p class="tip">添加新错题：填写题目、我的答案、正确答案</p>
+        <input class="wrong-input" id="wrong-q" placeholder="题目内容">
+        <input class="wrong-input" id="wrong-my" placeholder="我的答案">
+        <input class="wrong-input" id="wrong-ans" placeholder="正确答案">
+        <button class="mini-btn" data-act="add-wrong">➕ 添加错题</button>
+        <div id="wrong-list" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-reward">
+      <div class="card"><h3><span class="accent"></span>🎁 奖励兑换</h3><div class="plant-grid" id="reward-grid"></div></div>
+      <div class="card"><h3><span class="accent"></span>📜 兑换记录</h3><div class="rec-list" id="reward-rec"></div></div>
+    </section>
+
+    <section class="page" id="page-parent"><div id="parent-body"></div></section>
+  </main>
+</div>
+
+<div id="toast"></div>
+<div id="modal"><div class="modal-box" id="modal-box"></div></div>
+
+<script>
+(function(){
+function pad(n){ return (n<10?'0':'')+n; }
+function fmtDate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+var TODAY = fmtDate(new Date());
+function relDate(n){ var x=new Date(); x.setDate(x.getDate()+n); return fmtDate(x); }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(function(){ t.classList.remove('show'); }, 2000); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+var SUBJECTS = { yw:{name:'语文',color:'#ff8a4c',bg:'#fff1e8',short:'语'}, sx:{name:'数学',color:'#4aa3f5',bg:'#eaf3fe',short:'数'}, yy:{name:'英语',color:'#b06ee0',bg:'#f6ecfd',short:'英'}, pe:{name:'体育',color:'#ff6b6b',bg:'#ffecec',short:'体'} };
+
+var TASKS = [
+  {id:'yw_school',sub:'yw',name:'学校作业',detail:'完成老师布置的学校作业',reward:{s:10,c:10}},
+  {id:'yw_read',sub:'yw',name:'课外阅读',detail:'自主阅读 30 分钟',reward:{s:2,c:5}},
+  {id:'sx_school',sub:'sx',name:'学校作业',detail:'完成老师布置的学校作业',reward:{s:10,c:10}},
+  {id:'sx_calc',sub:'sx',name:'口算练习',detail:'20 道加减法',reward:{s:5,c:10}},
+  {id:'yy_school',sub:'yy',name:'学校作业',detail:'完成老师布置的学校作业',reward:{s:10,c:10}},
+  {id:'yy_words',sub:'yy',name:'英语单词',detail:'本单元单词复习',reward:{s:2,c:5}},
+  {id:'pe_stretch',sub:'pe',name:'坐位体前屈',detail:'每天拉伸 3 组，每组 15 秒',reward:{s:2,c:5}},
+  {id:'pe_jump',sub:'pe',name:'跳绳',detail:'每天跳绳 100 个',reward:{s:3,c:8}}
+];
+
+var PLANTS = [{id:'sunflower',name:'向日葵',price:50,icon:'🌻'},{id:'apple',name:'苹果树',price:40,icon:'🍎'},{id:'strawberry',name:'草莓',price:45,icon:'🍓'}];
+var EXPERIENCES = [{id:'book',name:'课外书',price:150,desc:'心仪的课外读物',icon:'📚'},{id:'toy',name:'玩具',price:300,desc:'喜欢的玩具',icon:'🧸'},{id:'travel',name:'家庭旅行',price:1200,desc:'一次美好的旅行',icon:'✈️'}];
+var PET_PETS = [{id:'cat',name:'小猫咪',price:0,icon:'🐱'},{id:'dog',name:'小狗狗',price:60,icon:'🐶'},{id:'rabbit',name:'小兔子',price:50,icon:'🐰'}];
+var OTHER = { hw:{title:'🧹 家务',items:[{id:'hw_desk',name:'整理书桌',reward:{s:1,c:2}},{id:'hw_dish',name:'摆碗筷',reward:{s:1,c:2}}]}, hr:{title:'🏅 荣誉',items:[{id:'hr_help',name:'帮助他人',reward:{s:3,c:5}}]} };
+
+function seedState(){ return { child:'小宝', sunshine:100, coins:50, checkins:[relDate(-5),relDate(-4),relDate(-3),relDate(-2),relDate(-1)], completed:{}, plants:{}, harvested:{}, growDate:TODAY, petOwned:{cat:true}, curPet:'cat', petXp:100, petMood:6, experiences:{}, records:[], wrong:[], taskOff:{} }; }
+
+var state = seedState(); var LS_KEY = 'garden_state';
+function loadState(){ try{ var s=localStorage.getItem(LS_KEY); if(s){ var d=JSON.parse(s); if(d&&d.child){ state=d; return true; } } }catch(e){} return false; }
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+function streak(){ var d=new Date(); var n=0; while(true){ var dt=fmtDate(d); if(state.checkins.indexOf(dt)<0) break; n++; d.setDate(d.getDate()-1); } return n; }
+function isCheckedToday(){ return state.checkins.indexOf(TODAY)>=0; }
+function doneCount(){ var n=0; TASKS.forEach(function(t){ if(!state.taskOff[t.id] && state.completed[t.id]===TODAY) n++; }); return n; }
+function totalCount(){ var n=0; TASKS.forEach(function(t){ if(!state.taskOff[t.id]) n++; }); return n; }
+function isDone(id){ return state.completed[id]===TODAY; }
+function subTasks(sub){ return TASKS.filter(function(t){ return t.sub===sub && !state.taskOff[t.id]; }); }
+function subDone(sub){ var s=subTasks(sub), d=0; s.forEach(function(t){ if(isDone(t.id)) d++; }); return d+'/'+s.length; }
+function sunGain(){ return 5+(state.plants.sunflower||0); }
+function allDone(){ return doneCount()===totalCount(); }
+function addLog(txt){ state.records.unshift({d:TODAY,txt:txt}); if(state.records.length>40) state.records.pop(); }
+
+function doCheckin(){ if(isCheckedToday()){ toast('今天已签到～'); return; } state.checkins.push(TODAY); var g=sunGain(); state.sunshine+=g; state.coins+=10; addLog('每日签到 +'+g+' 阳光、+10 母币'); toast('签到成功！阳光 +'+g+'，母币 +10'); saveState(); renderAll(); }
+function toggleTask(id){ var t=TASKS.find(function(x){return x.id===id;}); if(!t) return; if(isDone(id)){ delete state.completed[id]; addLog('取消完成「'+t.name+'」'); } else { state.completed[id]=TODAY; state.sunshine+=t.reward.s; state.coins+=t.reward.c; addLog('完成「'+t.name+'」+'+t.reward.s+'阳光 +'+t.reward.c+'母币'); if(allDone()){ state.sunshine+=10; state.coins+=20; addLog('全部完成！奖励 +10 阳光 +20 母币'); toast('🎉 全部完成！额外奖励 +10 阳光 +20 母币'); } } saveState(); renderAll(); }
+function buyPlant(id){ var p=PLANTS.find(function(x){return x.id===id;}); if(!p) return; if(state.sunshine<p.price){ toast('阳光不够啦～'); return; } state.sunshine-=p.price; state.plants[id]=(state.plants[id]||0)+1; addLog('兑换「'+p.name+'」−'+p.price+' 阳光'); toast('兑换成功！'+p.name+' 已种进花园'); saveState(); renderAll(); }
+function harvestPlant(id){ var p=PLANTS.find(function(x){return x.id===id;}); if(!p) return; if(state.harvested && state.harvested[id]===TODAY){ toast('今天已收获过啦～'); return; } state.harvested[id]=TODAY; var s=(id==='sunflower')?10:8, c=(id==='sunflower')?0:3; state.sunshine+=s; state.coins+=c; addLog('收获「'+p.name+'」+'+s+'阳光'+(c?'、+'+c+'母币':'')); toast('收获成功！+'+s+' 阳光'+(c?'、+'+c+' 母币':'')); saveState(); renderAll(); }
+function buyExp(id){ var e=EXPERIENCES.find(function(x){return x.id===id;}); if(!e) return; if(state.coins<e.price){ toast('母币不够啦～'); return; } state.coins-=e.price; state.experiences[id]=(state.experiences[id]||0)+1; addLog('兑换「'+e.name+'」−'+e.price+' 母币'); toast('兑换成功！'+e.name+' 已收入清单'); saveState(); renderAll(); }
+function adoptPet(id){ var p=PET_PETS.find(function(x){return x.id===id;}); if(!p) return; if(state.petOwned && state.petOwned[id]){ state.curPet=id; toast('已切换为'+p.name); saveState(); renderAll(); return; } if(state.sunshine<p.price){ toast('阳光不够啦～'); return; } state.sunshine-=p.price; state.petOwned[id]=true; state.curPet=id; addLog('领养「'+p.name+'」−'+p.price+' 阳光'); toast('欢迎新伙伴！'+p.name+' 已加入'); saveState(); renderAll(); }
+function releasePet(id){ if(id==='cat'){ toast('小猫咪是默认宠物，不能放生'); return; } var p=PET_PETS.find(function(x){return x.id===id;}); if(!p||!state.petOwned[id]) return; var back=Math.floor(p.price/2); delete state.petOwned[id]; if(state.curPet===id) state.curPet='cat'; state.sunshine+=back; addLog('放生「'+p.name+'」退还 +'+back+' 阳光'); toast('已放生'+p.name+'，退还 '+back+' 阳光'); saveState(); renderAll(); }
+function petAction(action){ if(state.petMood<10) state.petMood++; state.petXp+=(action==='feed')?15:4; toast('小猫咪超开心～❤️'); saveState(); renderAll(); }
+function toggleOther(id){ var all=[].concat(OTHER.hw.items, OTHER.hr.items); var t=all.find(function(x){return x.id===id;}); if(!t) return; if(isDone(id)){ delete state.completed[id]; } else { state.completed[id]=TODAY; state.sunshine+=t.reward.s; state.coins+=t.reward.c; addLog('完成「'+t.name+'」+'+t.reward.s+'阳光 +'+t.reward.c+'母币'); toast('完成「'+t.name+'」🎉'); } saveState(); renderAll(); }
+function growProduce(){ if(state.growDate===TODAY) return 0; var gain=0; Object.keys(state.plants||{}).forEach(function(id){ gain+=5*state.plants[id]; }); if(gain>0){ state.sunshine+=gain; addLog('植物生长产出 +'+gain+' 阳光'); } state.growDate=TODAY; return gain; }
+function destroyWrong(id){ var idx=state.wrong.findIndex(function(w){return w.id===id;}); if(idx>=0){ state.wrong.splice(idx,1); saveState(); renderAll(); toast('错题已消灭！'); } }
+function addWrong(){
+  var q=document.getElementById('wrong-q').value.trim();
+  var my=document.getElementById('wrong-my').value.trim();
+  var ans=document.getElementById('wrong-ans').value.trim();
+  if(!q||!ans){ toast('题目和正确答案不能为空'); return; }
+  var wid='w_'+Date.now();
+  state.wrong.push({id:wid,q:q,my:my,ans:ans});
+  document.getElementById('wrong-q').value='';
+  document.getElementById('wrong-my').value='';
+  document.getElementById('wrong-ans').value='';
+  saveState(); renderAll(); toast('错题添加成功 ✅');
+}
+
+function renderStatus(){ document.getElementById('chip-sun').textContent=state.sunshine; document.getElementById('chip-coin').textContent=state.coins; document.getElementById('chip-done').textContent=doneCount()+'/'+totalCount(); document.getElementById('foot-name').textContent=state.child+'的花园'; var btn=document.getElementById('btn-checkin'); if(isCheckedToday()){ btn.classList.add('done'); btn.innerHTML='📅 已签到'; } else { btn.classList.remove('done'); btn.innerHTML='📅 签到 +'+sunGain(); } }
+function renderGarden(){ var pct=totalCount()?Math.round(doneCount()/totalCount()*100):0; document.getElementById('master-bar').style.width=pct+'%'; document.getElementById('master-txt').textContent='今日任务 '+doneCount()+'/'+totalCount()+' · 完成度 '+pct+'%'; var ms=''; ['yw','sx','yy','pe'].forEach(function(sub){ var s=SUBJECTS[sub]; ms+='<div class="subject-row"><div class="subject-ico" style="background:'+s.bg+';color:'+s.color+'">'+s.short+'</div><div class="sub-name"><b>'+s.name+'</b></div><div class="sub-prog"><b>'+subDone(sub)+'</b><small>已完成</small></div></div>'; }); document.getElementById('master-subjects').innerHTML=ms; var ids=Object.keys(state.plants); var g=ids.length?'': '<div class="empty-tip">🌱 还没有植物，去种子商店兑换吧～</div>'; ids.forEach(function(id){ var p=PLANTS.find(function(x){return x.id===id;}); if(!p) return; var got=!!(state.harvested && state.harvested[id]===TODAY); g+='<div class="plant-mini'+(got?' hv-done':'')+'" data-act="harvest" data-id="'+id+'"><div class="pv">'+p.icon+'</div><b>'+p.name+'</b><span class="cnt">×'+state.plants[id]+'</span>'+(got?'<span class="hv">今日已收</span>':'<span class="hv">收获</span>')+'</div>'; }); document.getElementById('plot-garden').innerHTML=g; var shop=''; PLANTS.forEach(function(p){ var lock=state.sunshine<p.price; shop+='<div class="plant"><div class="pv">'+p.icon+'</div><b>'+p.name+'</b><div class="price">☀ '+p.price+'</div><button class="buy'+(lock?' lock':'')+'" data-act="buy" data-id="'+p.id+'">兑换</button></div>'; }); document.getElementById('plot-shop').innerHTML=shop; }
+function renderPet(){ var cur=PET_PETS.find(function(x){return x.id===state.curPet;})||PET_PETS[0]; document.getElementById('pet-img').textContent=cur.icon; var lv=Math.min(5,Math.floor(state.petXp/100)+1); var lvName=['','萌新','成长','活力','智慧','守护'][lv]||'萌新'; document.getElementById('pet-name').textContent=cur.name+' · '+lvName+'级'; document.getElementById('pet-desc').textContent='心情 '+state.petMood+'/10，连续签到 '+streak()+' 天'; document.getElementById('pet-xp').style.width=Math.min(100,state.petXp%100)+'%'; var cal=''; for(var i=0;i<21;i++){ var d=relDate(-(20-i)); var ok=state.checkins.indexOf(d)>=0; cal+='<div class="day'+(ok?' ok':'')+(d===TODAY?' today':'')+'">'+(ok?'✓':(i+1))+'</div>'; } document.getElementById('pet-cal').innerHTML=cal; }
+function renderOther(){ var h=''; ['hw','hr'].forEach(function(k){ var g=OTHER[k]; h+='<div class="other-col"><h4>'+g.title+'</h4>'; g.items.forEach(function(t){ var done=isDone(t.id); h+='<div class="sec-task'+(done?' done':'')+'" data-act="toggle-other" data-id="'+t.id+'"><div class="tick">'+(done?'✓':'')+'</div><div class="task-meta" style="flex:1"><b>'+t.name+'</b><small>+'+t.reward.s+'阳光 · +'+t.reward.c+'母币</small></div></div>'; }); h+='</div>'; }); document.getElementById('other-cols').innerHTML=h; }
+function renderSubjectPage(sub){ var ids={yw:'chinese-tasks',sx:'math-tasks',yy:'english-tasks',pe:'pe-tasks'}; var wrap=document.getElementById(ids[sub]); var h=''; subTasks(sub).forEach(function(t){ h+='<div class="sec-task'+(isDone(t.id)?' done':'')+'" data-act="toggle" data-id="'+t.id+'"><div class="tick">'+(isDone(t.id)?'✓':'')+'</div><div class="task-meta" style="flex:1"><b>'+t.name+'</b><small>'+t.detail+'</small></div><span class="rw">☀ +'+t.reward.s+'</span><span class="rw">🪙 +'+t.reward.c+'</span></div>'; }); wrap.innerHTML=h; }
+function renderHomework(){ var h=''; ['yw','sx','yy','pe'].forEach(function(sub){ var s=SUBJECTS[sub]; var ts=subTasks(sub); if(!ts.length) return; var dn=0; ts.forEach(function(t){ if(isDone(t.id)) dn++; }); h+='<div class="card"><h3><span class="accent" style="background:'+s.color+'"></span>'+s.name+' · '+dn+'/'+ts.length+'</h3>'; ts.forEach(function(t){ h+='<div class="sec-task'+(isDone(t.id)?' done':'')+'" data-act="toggle" data-id="'+t.id+'"><div class="tick">'+(isDone(t.id)?'✓':'')+'</div><div class="task-meta" style="flex:1"><b>'+t.name+'</b><small>'+t.detail+'</small></div><span class="rw">☀ +'+t.reward.s+'</span><span class="rw">🪙 +'+t.reward.c+'</span></div>'; }); h+='</div>'; }); document.getElementById('hw-groups').innerHTML=h; }
+function renderWrong(){ var h=''; if(!state.wrong.length) h='<p class="tip">🎉 错题本空空如也！继续保持～</p>'; state.wrong.forEach(function(w){ h+='<div class="wrong-card"><span class="tag" style="background:#ff8a4c">❌</span><div class="q">'+esc(w.q)+'</div><div class="ans"><span class="me">我的答案：'+esc(w.my)+'</span><span class="ok">正确答案：'+esc(w.ans)+'</span></div><div class="acts"><button class="btn-destroy" data-act="destroy-wrong" data-id="'+w.id+'">🗑️ 消灭</button></div></div>'; }); document.getElementById('wrong-list').innerHTML=h; }
+function renderReward(){ var h=''; EXPERIENCES.forEach(function(e){ var lock=state.coins<e.price; h+='<div class="plant"><div class="pv">'+e.icon+'</div><b>'+e.name+'</b><small style="display:block;font-size:11px;color:#8aa2b4">'+e.desc+'</small><div class="price">🪙 '+e.price+'</div><button class="buy'+(lock?' lock':'')+'" data-act="buy-exp" data-id="'+e.id+'">兑换</button></div>'; }); document.getElementById('reward-grid').innerHTML=h; var rec=''; state.records.slice(0,15).forEach(function(r){ rec+='<div><span class="rd">'+r.d+'</span><span>'+esc(r.txt)+'</span></div>'; }); document.getElementById('reward-rec').innerHTML=rec||'<div class="tip">还没有记录～</div>'; }
+function renderParent(){ var body=document.getElementById('parent-body'); var stats='<div class="stats-row"><div class="stat"><b>'+doneCount()+'/'+totalCount()+'</b><small>今日完成</small></div><div class="stat"><b style="color:#f3a200">'+state.sunshine+'</b><small>阳光</small></div><div class="stat"><b style="color:#ef8f1c">'+state.coins+'</b><small>母币</small></div><div class="stat"><b>'+streak()+'</b><small>连续签到</small></div></div>'; var taskCfg=''; TASKS.forEach(function(t){ var on=!state.taskOff[t.id]; taskCfg+='<div class="sec-task"><div class="task-meta" style="flex:1"><b>'+t.name+'</b><small>+'+t.reward.s+'☀ +'+t.reward.c+'🪙</small></div><div class="toggle'+(on?' on':'')+'" data-act="toggle-task-off" data-id="'+t.id+'"><i></i></div></div>'; }); var adj=''; [{key:'sunshine',label:'阳光',val:state.sunshine},{key:'coins',label:'母币',val:state.coins},{key:'petXp',label:'宠物亲密',val:state.petXp},{key:'petMood',label:'宠物心情',val:state.petMood}].forEach(function(it){ adj+='<div class="adj-row"><span class="adj-name">'+it.label+'</span><span class="adj-val" id="adj-v-'+it.key+'">'+it.val+'</span><input class="adj-input" id="adj-i-'+it.key+'" type="number" min="0" value="'+it.val+'"><button class="adj-set" data-act="adj-set" data-key="'+it.key+'">设置</button></div>'; }); body.innerHTML='<div class="card"><h3><span class="accent"></span>📊 数据总览</h3>'+stats+'</div><div class="card"><h3><span class="accent"></span>🛠️ 任务开关（关闭后不再显示
